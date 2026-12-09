@@ -15,8 +15,17 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write
 
     steps:
+      # GitHub disables scheduled workflows in public repos after 60 days without
+      # repository activity; scheduled runs don't count. Re-enabling via the API
+      # resets that timer, so a quiet period upstream doesn't silently kill this cron.
+      - name: Keep scheduled workflow alive
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/check-caddy-release.yml/enable"
+
       - name: Checkout
         uses: actions/checkout@v4
 
